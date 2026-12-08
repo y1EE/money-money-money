@@ -144,7 +144,17 @@ function splitSheet(r,cats,done){
   }
   document.body.appendChild(d);render();
 }
-window.InvScan={note:note,choice:choice,
+function pick(title,rows,cb){
+  var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,bg=dark?"#1c1c1e":"#f2f2f7",card=dark?"#2c2c2e":"#fff",fg=dark?"#fff":"#111",sub=dark?"#98989d":"#6c6c70",sep=dark?"#48484a":"#e5e5ea";
+  var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99997;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center";
+  var h='<div style="width:100%;max-width:520px;max-height:80vh;overflow:auto;background:'+bg+';color:'+fg+';border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button id="pk-x" style="color:'+sub+';font-size:16px">取消</button><b style="font-size:16px">'+esc(title)+'</b><span style="width:32px"></span></div><div style="background:'+card+';border-radius:14px;overflow:hidden">';
+  rows.forEach(function(r,i){h+='<button data-i="'+i+'" style="display:flex;align-items:center;gap:10px;width:100%;padding:14px 14px;text-align:left;'+(i?'border-top:0.5px solid '+sep:'')+'"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600;color:'+fg+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.title)+'</div><div style="font-size:12px;color:'+sub+';margin-top:2px">'+esc(r.sub||"")+'</div></div><div style="font-size:15px;font-weight:700;color:'+fg+'">'+esc(r.right||"")+'</div></button>'});
+  h+='</div></div>';d.innerHTML=h;document.body.appendChild(d);
+  d.onclick=function(e){if(e.target===d)d.remove()};
+  d.querySelector("#pk-x").onclick=function(){d.remove()};
+  d.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var r=rows[+b.getAttribute("data-i")];d.remove();cb(r)}});
+}
+window.InvScan={pick:pick,note:note,choice:choice,
   parse:parse,
   open:function(cb,cats,nosplit){overlay(function(r){var seen=ld(LS_N);if(seen[r.no]&&!window.confirm("發票 "+r.no+" 已經記過了，仍要繼續嗎？"))return;resolve(r).then(function(rr){if(nosplit||!cats||!cats.length||(rr.items||[]).length<2)cb(rr);else splitSheet(rr,cats,cb)})})},
   learn:function(s,cat,sub){if(!s||!s.seller)return;var a=ld(LS_S);a[s.seller]=Object.assign({},a[s.seller],{cat:cat||null,sub:sub||null});sv(LS_S,a);var n=ld(LS_N);if(s.no){n[s.no]=1;sv(LS_N,n)}}
